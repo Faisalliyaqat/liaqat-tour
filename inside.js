@@ -128,11 +128,13 @@ void main(){if(cut.x!=0.&&(cut.x>1.5?(w.z-cut.y)*cut.z:(w.x-cut.y)*cut.z)<.004)d
     }
     sc.add(G);
     { // Faisal, 18 Dec 2026: the living room TV is on and plays the fly-in to our building; press it to pause on the building picture, again to play
-      const pic = new T.TextureLoader().load('lar-street.jpg'), vid = document.createElement('video'); vid.src = 'tv-around.mp4'; vid.muted = true; vid.loop = true; vid.playsInline = true; vid.preload = 'auto';
+      const pic = new T.TextureLoader().load('lar-street.jpg'), vid = document.createElement('video'); vid.src = 'tv-around.mp4'; vid.muted = true; vid.loop = true; vid.playsInline = true; vid.preload = 'auto'; vid.autoplay = true; vid.defaultMuted = true; for (const k of ['muted', 'playsinline', 'webkit-playsinline', 'autoplay', 'loop']) vid.setAttribute(k, ''); // phones start a video by themselves only when it is marked silent and inline
       const vt = new T.VideoTexture(vid), mat = new T.MeshBasicMaterial({ map: pic, toneMapped: false });
       const tv = new T.Mesh(new T.PlaneGeometry(1.42, 0.8), mat); tv.position.set(-5.927, 1.395, 18.9); tv.rotation.y = Math.PI / 2; sc.add(tv); tv.layers.set(1); cam.layers.enable(1); // only the main view sees the TV, never the mirrors (their camera would draw it as if on the glass)
       const glow = new T.PointLight(0x9fb8ff, 0.35, 2.4); glow.position.set(-5.5, 1.4, 18.9); sc.add(glow);
-      const ray = new T.Raycaster(), v2 = new T.Vector2(); ray.layers.enable(1); let dn = null, playing = true; mat.map = vt; vid.play().catch(() => { playing = false; mat.map = pic; }); // the video runs from the start (muted)
+      const ray = new T.Raycaster(), v2 = new T.Vector2(); ray.layers.enable(1); let dn = null, playing = true; mat.map = pic; const tvOn = () => { if (!playing) return; vid.muted = true; const p = vid.play(); if (p && p.then) p.then(() => { mat.map = vt; mat.needsUpdate = true; }).catch(() => {}); }; tvOn(); vid.addEventListener('canplay', tvOn, { once: true });
+      // phones (saving battery, or inside WhatsApp) may refuse to start a video alone: then the first touch anywhere turns the TV on
+      for (const ev of ['pointerdown', 'touchstart', 'click', 'keydown']) addEventListener(ev, () => { if (vid.paused) tvOn(); }, { passive: true }); document.addEventListener('visibilitychange', () => { if (!document.hidden && vid.paused) tvOn(); }); // the video runs from the start (muted)
       ren.domElement.addEventListener('pointerdown', (e) => { dn = [e.clientX, e.clientY]; });
       ren.domElement.addEventListener('pointerup', (e) => {
         if (!dn || Math.hypot(e.clientX - dn[0], e.clientY - dn[1]) > 6) return; const r = ren.domElement.getBoundingClientRect();

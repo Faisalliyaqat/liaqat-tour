@@ -198,17 +198,12 @@ html.priv header,html.priv #say,html.priv #tags,html.priv #dock,html.priv #sheet
 <div id="inbook" role="dialog" aria-labelledby="inbt"><h3 id="inbt" tabindex="-1">Come and see it</h3><p id="inbp"></p><p class="long">Pick a day and time, if you like</p><div class="row long" id="indays"></div><div class="row long" id="inhours"></div><p id="inlab" class="long">Your message to our sales team</p><p id="inmsg2" class="long"></p><a id="insend" class="go wa" target="_blank" rel="noopener">Send on WhatsApp</a><button id="inmore">Pick a day and time</button><button id="innot">Not now</button></div>
 <div id="inplan" aria-label="Floor plan, you are here"><div><canvas></canvas><div id="inspots"></div><div id="inme"><svg viewBox="-50 -50 100 100"><path d="M0 0L-27 -44A52 52 0 0 1 27 -44Z" fill="#ffb75a" opacity=".6"/><circle r="10" fill="#a5552b" stroke="#fff" stroke-width="4"/></svg></div></div><p id="inwhere"></p></div>
 <div id="infoot"><p id="incap" aria-live="polite"></p><button id="insit" hidden>Sit down</button><button id="inroomsbtn" type="button" aria-expanded="false" aria-controls="inrooms"><span id="inroomsname">Rooms</span> <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="inrooms" aria-label="Rooms"></div><p id="inhint">Drag to look around, press the floor to walk there.</p></div></section>
-<div id="wait"><div><span class="lq"><img src="logo.png" alt=""><img class="b" src="logo-shine.png" alt=""><img class="b" src="logo-shine.png" alt=""></span><h1>Liaqat Residences</h1><p>Drawing the map…</p></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<div id="wait"><div><span class="lq"><img src="logo.png" alt=""><img class="b" src="logo-shine.png" alt=""><img class="b" src="logo-shine.png" alt=""></span><h1>Liaqat Residences</h1><p>Opening apartment 609…</p></div></div>
+<script>window.__errs=[];addEventListener('error',function(e){__errs.push((e.message||'file did not load')+' '+((e.filename||(e.target&&e.target.src)||'')+'').split('/').pop())},true);setTimeout(function(){var w=document.getElementById('wait');if(w&&!w.classList.contains('off')){var p=w.querySelector('p');p.innerHTML='Still loading on a slow connection\u2026<br><button type="button" onclick="location.reload()" style="margin-top:14px;min-height:44px;padding:0 20px;border:0;border-radius:22px;background:#fff;color:#12302b;font:600 15px system-ui">Try again</button>'+(__errs.length?'<br><small style="opacity:.7">'+__errs.slice(0,2).join(' | ')+'</small>':'')}},12000)</script>
+<script src="three.min.js"></script>
 <script src="data.js"></script>
-<script src="around.js"></script>
-<script src="ring.js"></script>
-<script src="folk-data.js"></script>
-<script src="folk.js"></script>
-<script src="street.js"></script>
-<script src="lar-cut.js"></script>
-<script src="world.js"></script>
-<script src="inside.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script>const World=null,Street={stop(){},face:"front"},Film=null,Folk=null;</script>
+<script src="inside.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
