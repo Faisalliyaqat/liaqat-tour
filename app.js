@@ -1,6 +1,7 @@
 // What the visitor sees and presses: the map, then an area with its places, then a place. The 3D map answers through World (world.js).
 {
   const $ = (id) => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ONLY609 = location.search === '?609' || /\/609(\.html)?$/.test(location.pathname);
   const KINDS = { all: 'All', apartment: 'Apartments', villa: 'Villas', shop: 'Shops' };
   const WORD = { living: 'Living room', living3: 'Living room', kitchen: 'Kitchen', bedroom: 'Bedroom', bedroom2: 'Bedroom', balcony: 'Balcony', dining: 'Dining', pool: 'Pool', gym: 'Gym', 'empty-living': 'Living room, empty', 'empty-living2': 'Living room, empty', 'empty-room': 'Bedroom, empty', 'empty-kitchen': 'Kitchen, empty', lobby: 'Reception', 'lar-pool': 'Roof pool, computer picture' };
   const STREET = 'Al Mouj Street', inStreet = () => S.area === STREET;
@@ -105,6 +106,7 @@
 
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (ONLY609 && (b.id === 'inback' || b.id === 'inreset')) { if (b.id === 'inreset') location.reload(); return; }
     if (b.id === 'inback' || b.id === 'inreset') { const all = b.id === 'inreset'; Inside.close(); Street.unfocus(); if (all) { seen(false); $('reset').click(); } return; } if (b.closest('#in')) return; if (b.id === 'reset') { seen(false); turned(false); }
     if (b.id === 'flip') { if (busy) return; busy = true; Street.turn('front').then(() => { busy = false; }); return; } if (b.id === 'about') return busy || real(); if (b.id === 'inside') return jump('area'); if (d.view) return shot(+d.view); if (d.kind) return busy || filter(d.kind); if (d.beds) return busy || filter(S.kind, +d.beds, S.furn); if (d.furn) return busy || filter(S.kind, S.beds, d.furn); if (d.step) return jump(d.step); if (d.area) return d.area === S.area && step === 'area' ? 0 : press(d.area); if (d.home) return press(d.home);
     if (d.pic) { const n = new Image(); n.src = d.pic + '.jpg'; n.alt = WORD[d.pic]; n.className = 'new'; const old = [...$('pic').querySelectorAll(':scope>img')]; $('thumbs').before(n); setTimeout(() => old.forEach((o) => o.remove()), 1000); document.querySelectorAll('#thumbs button').forEach((x) => x.setAttribute('aria-pressed', x === b)); return; }
@@ -123,6 +125,8 @@
   $('shots').innerHTML = REAL.map((r) => `<img src="${r[0]}.jpg" alt="${r[1]}">`).join('');
   $('views').innerHTML = REAL.map((r, n) => `<button data-view="${n}" aria-label="${r[1]}"><img src="${r[0]}.jpg" alt=""></button>`).join('');
   const warm609 = () => { const w = window.requestIdleCallback || ((f) => setTimeout(f, 1)); setTimeout(() => w(() => Inside.load().catch(() => {}), { timeout: 4000 }), 2500); }; // 609 is made ready behind the map, so its 3D opens at once
+  // the link sent to tenants (Faisal, 18 Dec 2026): 609.html (or ?609) opens straight inside apartment 609 and stays there: no map, no building, no Back
+  if (ONLY609) { document.documentElement.classList.add('only609'); document.title = 'Apartment 609 · Liaqat Residences'; }
   const LARLINK = location.hash === '#lar'; // #lar: open straight on our building (used by the properties map)
   if (LARLINK && parent !== window) { const b = document.createElement('button'); b.id = 'tomap'; b.type = 'button'; b.textContent = '← Back to the map'; b.onclick = () => parent.postMessage('web-back', '*'); document.body.append(b); }
   // inside the private properties map: only the building as on the website, no sales parts (areas, filters, prices, Book a viewing); "Go inside" opens the map's own inside view
@@ -134,6 +138,7 @@
   const go609 = () => { const b = [...document.querySelectorAll('#pins button')].find((x) => /609/.test(x.getAttribute('aria-label') || '')); if (!b) return setTimeout(go609, 400); b.click(); if (IN609[2] != null) { const t = () => { const r = document.querySelector(`#inrooms [data-in="${IN609[2]}"]`); if (r && $('in').classList.contains('open')) setTimeout(() => r.click(), 9500); else setTimeout(t, 400); }; t(); } };
   const open0 = () => setTimeout(() => { $('wait').classList.add('off'); go('map'); warm609(); if (LARLINK || IN609 || location.hash === '#street') setTimeout(() => press('Al Mouj Street'), 900); if (IN609) setTimeout(go609, 4200); }, calm ? 0 : Math.max(0, 3200 - performance.now())); // long enough to see the logo shine once
   S = fresh();
+  if (ONLY609) { $('wait').classList.add('off'); if (World) { World.paused = true; World.ready = () => {}; } Inside.open(); } else
   if (World) {
     World.hover = hover; World.press = press; World.ready = open0;
     World.tick = () => tags.forEach(({ it, b, gone }) => { if (gone) return; const [x, y] = World.pin(it), w = b.offsetWidth / 2 + 8; b.style.opacity = it.pop > 0.7 ? '' : 0; b.style.pointerEvents = it.pop > 0.7 ? '' : 'none'; b.style.transform = `translate(${Math.max(w, Math.min(innerWidth - w, x))}px,${y}px) translate(-50%,-100%)`; });
