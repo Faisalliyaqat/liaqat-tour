@@ -17,7 +17,7 @@ const AREAS = {
     { kind: 'apartment', name: 'Three bedrooms, third floor', beds: 3, furn: false, rent: 'OMR 470', size: '138 m²', pics: ['empty-living2', 'empty-kitchen', 'empty-room'], win: [1036, 480, 106, 46] },
     { kind: 'apartment', name: 'Two bedrooms, fifth floor, at the back', beds: 2, furn: true, rent: 'OMR 390', size: '104 m²', pics: ['living3', 'bedroom', 'kitchen', 'gym'], back: true, win: [647, 397, 116, 41] },
     { kind: 'apartment', name: 'One bedroom, third floor, at the back', beds: 1, furn: false, rent: 'OMR 270', size: '68 m²', pics: ['empty-living2', 'empty-room', 'empty-kitchen'], back: true, win: [1080, 523, 112, 38] },
-    { kind: 'apartment', no: '609', name: 'Apartment 609, sixth floor', beds: 2, furn: true, rent: 'Apartment 609', price: 'OMR 430', size: '98 m²', pics: ['living'], inside: true, win: [552, 281, 214, 50] }, // our own 3D design of the flat, opens in inside.js
+    { kind: 'apartment', no: '609', name: 'Apartment 609, sixth floor', beds: 2, furn: true, rent: 'Apartment 609', price: 'OMR 900', size: '98 m²', pics: ['living'], inside: true, win: [552, 281, 214, 50] }, // our own 3D design of the flat, opens in inside.js
     { kind: 'shop', name: 'Shop on the ground floor', rent: 'OMR 600', size: '64 m²', pics: ['lobby'], win: [318, 690, 170, 64] } ] },
   'Al Mouj': { note: 'Muscat, the marina and the sea', map: [8.6, -4], phone: [4.5, -4.8], places: [
     { kind: 'apartment', name: 'Marina view apartment', beds: 2, furn: true, rent: 'OMR 680', size: '126 m²', pics: ['balcony', 'living', 'bedroom', 'pool'], p: [-2, 0.4] },
