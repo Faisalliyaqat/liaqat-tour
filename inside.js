@@ -144,7 +144,7 @@ void main(){if(cut.x!=0.&&(cut.x>1.5?(w.z-cut.y)*cut.z:(w.x-cut.y)*cut.z)<.004)d
       });
     }
     sky = new T.Mesh(new T.SphereGeometry(200, 24, 16), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, toneMapped: false, uniforms: { t: { value: view } }, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D t;varying vec3 d;void main(){vec3 n=normalize(d);gl_FragColor=texture2D(t,vec2(.5+atan(n.x,n.z)/6.28319,.5-asin(n.y)/3.14159))*vec4(vec3(.06+.94*smoothstep(-.35,-.05,n.z)),1.);}' }));
-    sky.renderOrder = -1; sky.frustumCulled = false; sc.add(sky); shaft = new T.Mesh(new T.BoxGeometry(2, 5, 1.75), new T.MeshBasicMaterial({ color: 0x1b1815, side: T.BackSide })); shaft.position.set(-12.35, 0.9, 15.8); sc.add(shaft); /* the closed shaft beside the laundry: no street in there */ sashes(V); traffic(); net = ground(V, I); plan(); resize(); stand(START); cam.updateMatrixWorld(); ren.compile(sc, cam);
+    sky.renderOrder = -1; sky.frustumCulled = false; sc.add(sky); shaft = new T.Mesh(new T.BoxGeometry(2, 5, 1.75), new T.MeshBasicMaterial({ color: 0x1b1815, side: T.BackSide })); shaft.position.set(-12.35, 0.9, 15.8); sc.add(shaft); /* the closed shaft beside the laundry: no street in there */ sashes(V); traffic(); net = ground(V, I); window.__net609 = net; plan(); resize(); stand(START); cam.updateMatrixWorld(); ren.compile(sc, cam);
   }
 
   // ---- the open windows: the lower half of each bedroom window is swung out ----
@@ -181,20 +181,26 @@ void main(){if(cut.x!=0.&&(cut.x>1.5?(w.z-cut.y)*cut.z:(w.x-cut.y)*cut.z)<.004)d
   // ---- where one can walk: the shapes between knee and head are looked at from above ----
   const Q = 0.06, X0 = -13.6, Z0 = 12.7, NW = 200, NH = 200;
   function ground(V, I) {
-    const hit = new Uint8Array(NW * NH), low = new Uint8Array(NW * NH), s = H.sc / 65535, skip = (m) => /^(sheer|ccream|cnavy|cteal|linen0)$/.test(m);
-    for (const g of H.groups) { if (skip(g.m)) continue; for (let t = g.i[0]; t < g.i[0] + g.i[1]; t += 3) {
+    const hit = new Uint8Array(NW * NH), hitW = new Uint8Array(NW * NH), isWall = (m) => /^(wall|bwall|btile|wglass|edoor)$/.test(m), low = new Uint8Array(NW * NH), s = H.sc / 65535, skip = (m) => /^(sheer|ccream|cnavy|cteal|linen0)$/.test(m);
+    for (const g of H.groups) { if (skip(g.m)) continue; const wl = isWall(g.m); for (let t = g.i[0]; t < g.i[0] + g.i[1]; t += 3) {
       const p = [0, 1, 2].map((k) => { const j = I[t + k] * 4; return [V[j] * s + H.lo[0], V[j + 1] * s + H.lo[1], V[j + 2] * s + H.lo[2]]; }), lo = Math.min(p[0][1], p[1][1], p[2][1]), hi = Math.max(p[0][1], p[1][1], p[2][1]); if (hi < 0.2 || lo > 1.8) continue;
       const L = Math.max(Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1], p[1][2] - p[0][2]), Math.hypot(p[2][0] - p[0][0], p[2][1] - p[0][1], p[2][2] - p[0][2]), Math.hypot(p[2][0] - p[1][0], p[2][1] - p[1][1], p[2][2] - p[1][2])), k = Math.min(260, Math.ceil(L / 0.05));
-      for (let a = 0; a <= k; a++) for (let b = 0; b <= k - a; b++) { const u = k ? a / k : 0, w = k ? b / k : 0, y = p[0][1] + (p[1][1] - p[0][1]) * u + (p[2][1] - p[0][1]) * w; if (y < 0.2 || y > 1.8) continue; const x = Math.round((p[0][0] + (p[1][0] - p[0][0]) * u + (p[2][0] - p[0][0]) * w - X0) / Q), z = Math.round((p[0][2] + (p[1][2] - p[0][2]) * u + (p[2][2] - p[0][2]) * w - Z0) / Q); if (x >= 0 && z >= 0 && x < NW && z < NH) { if (y > 1.02) hit[z * NW + x] = 1; else low[z * NW + x] = 1; } }
+      for (let a = 0; a <= k; a++) for (let b = 0; b <= k - a; b++) { const u = k ? a / k : 0, w = k ? b / k : 0, y = p[0][1] + (p[1][1] - p[0][1]) * u + (p[2][1] - p[0][1]) * w; if (y < 0.2 || y > 1.8) continue; const x = Math.round((p[0][0] + (p[1][0] - p[0][0]) * u + (p[2][0] - p[0][0]) * w - X0) / Q), z = Math.round((p[0][2] + (p[1][2] - p[0][2]) * u + (p[2][2] - p[0][2]) * w - Z0) / Q); if (x >= 0 && z >= 0 && x < NW && z < NH) { if (y > 1.02) { hit[z * NW + x] = 1; if (wl) hitW[z * NW + x] = 1; } else low[z * NW + x] = 1; } }
     } }
     const c = new Float32Array(NW * NH).fill(99), q = []; hit.forEach((h, i) => { if (h) { c[i] = 0; q.push(i); } });
     for (let k = 0; k < q.length; k++) { const i = q[k]; for (const d of [1, -1, NW, -NW]) { const j = i + d; if (j >= 0 && j < c.length && c[j] > c[i] + 1) { c[j] = c[i] + 1; q.push(j); } } }
     // only what can be reached from the living room
     const ok = new Uint8Array(c.length), s0 = cell(-5.35, 17.4), w = [s0]; ok[s0] = 1; while (w.length) { const i = w.pop(); for (const d of [1, -1, NW, -NW]) { const j = i + d; if (j >= 0 && j < c.length && !ok[j] && c[j] >= 3) { ok[j] = 1; w.push(j); } } }
-    return { c, ok, low }; // low: tables, sofas, beds. One may glide over them, but a way round is liked a little better
+    // Faisal, 18 Dec 2026: when one walks by hand, only the walls stop him. Doors, lamps, tables, cupboards and beds are walked through.
+    // ok2 = reachable with walls only, kept inside the flat (the old reachable floor with its furniture holes closed), so nobody walks off the balcony or out of the front door.
+    const dist = (src) => { const dd = new Int16Array(NW * NH).fill(9999), qq = []; src.forEach((v, i) => { if (v) { dd[i] = 0; qq.push(i); } }); for (let k = 0; k < qq.length; k++) { const i = qq[k], x = i % NW; for (const dl of [1, -1, NW, -NW]) { const j = i + dl; if (j < 0 || j >= dd.length || (dl === 1 && x === NW - 1) || (dl === -1 && x === 0)) continue; if (dd[j] > dd[i] + 1) { dd[j] = dd[i] + 1; qq.push(j); } } } return dd; };
+    const dW = dist(hitW), dOk = dist(ok), grown = new Uint8Array(NW * NH); for (let i = 0; i < grown.length; i++) grown[i] = dOk[i] <= 17 ? 0 : 1; const dOut = dist(grown);
+    const ok2 = new Uint8Array(NW * NH), w2 = [s0]; ok2[s0] = 1; while (w2.length) { const i = w2.pop(); for (const dl of [1, -1, NW, -NW]) { const j = i + dl; if (j >= 0 && j < ok2.length && !ok2[j] && dW[j] >= 3 && dOut[j] > 14) { ok2[j] = 1; w2.push(j); } } }
+    for (let i = 0; i < ok2.length; i++) if (ok[i]) ok2[i] = 1;
+    return { c, ok, ok2, low }; // low: tables, sofas, beds. One may glide over them, but a way round is liked a little better
   }
   const cell = (x, z) => Math.max(0, Math.min(NH - 1, Math.round((z - Z0) / Q))) * NW + Math.max(0, Math.min(NW - 1, Math.round((x - X0) / Q)));
-  const free = (x, z) => net.ok[cell(x, z)] === 1;
+  const free = (x, z) => net.ok[cell(x, z)] === 1, roam = (x, z) => net.ok2[cell(x, z)] === 1; // free: for the guided paths (round the furniture); roam: walking by hand (only walls stop)
   function near(x, z, far = 14) { const i = cell(x, z); let best = -1, m = 1e9; for (let b = -far; b <= far; b++) for (let a = -far; a <= far; a++) { const j = i + b * NW + a; if (j >= 0 && j < net.ok.length && net.ok[j]) { const d = a * a + b * b; if (d < m) { m = d; best = j; } } } return best; }
   function way(a, b) { // a path that keeps away from walls and furniture, then made round
     const s = near(...a), e = near(...b); if (s < 0 || e < 0) return null; const M = net.c.length, g = new Float32Array(M).fill(1e9), f = new Int32Array(M).fill(-1), B = []; g[s] = 0; B[0] = [s];
@@ -258,7 +264,7 @@ void main(){if(cut.x!=0.&&(cut.x>1.5?(w.z-cut.y)*cut.z:(w.x-cut.y)*cut.z)<.004)d
   function walkTo(x, z) { const w = way(pos, [x, z]); if (!w || w.L < 0.2) return; rise(); tour = null; const e = along(w, w.L), b = along(w, w.L - 0.5), t = w.L > 0.5 ? Math.atan2(b[0] - e[0], b[1] - e[1]) : yaw; glide = { w, s: 0, v: 0, vy: 0, end: [t, -0.05], vm: Math.max(1.4, Math.min(2.8, w.L / 2.4)), ac: 2.2 }; room = -1; mark(); }
   function step(dt) {
     const f = (keys.ArrowUp || keys.KeyW ? 1 : 0) - (keys.ArrowDown || keys.KeyS ? 1 : 0) - JOY.y, r = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0), t = (keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0) - JOY.x * 0.8;
-    eye += (goal - eye) * (1 - Math.exp(-dt * 3.2)); if (f || r || t) small(); if (seat && !tour && !move && (f || r)) sit(); /* stand up first */ if (!move && (f || r || t)) { stop(); if (f || r) rise(); yaw += t * dt * 1.6; slow = Math.min(1, slow + dt * 4); const l = Math.max(1, Math.hypot(f, r)), v = 2 * dt * slow, dx = (-Math.sin(yaw) * f + Math.cos(yaw) * r) / l * v, dz = (-Math.cos(yaw) * f - Math.sin(yaw) * r) / l * v; if (free(pos[0] + dx, pos[1] + dz)) { pos[0] += dx; pos[1] += dz; } else if (free(pos[0] + dx, pos[1])) pos[0] += dx; else if (free(pos[0], pos[1] + dz)) pos[1] += dz; here(); } else slow = 0;
+    eye += (goal - eye) * (1 - Math.exp(-dt * 3.2)); if (f || r || t) small(); if (seat && !tour && !move && (f || r)) sit(); /* stand up first */ if (!move && (f || r || t)) { stop(); if (f || r) rise(); yaw += t * dt * 1.6; slow = Math.min(1, slow + dt * 4); const l = Math.max(1, Math.hypot(f, r)), v = 2 * dt * slow, dx = (-Math.sin(yaw) * f + Math.cos(yaw) * r) / l * v, dz = (-Math.cos(yaw) * f - Math.sin(yaw) * r) / l * v; if (roam(pos[0] + dx, pos[1] + dz)) { pos[0] += dx; pos[1] += dz; } else if (roam(pos[0] + dx, pos[1])) pos[0] += dx; else if (roam(pos[0], pos[1] + dz)) pos[1] += dz; here(); } else slow = 0;
     if (move) { const m = move; m.t += dt; const e = soft(Math.min(1, m.t / m.T)); pos = [m.x + m.dx * e, m.z + m.dz * e]; yaw = m.y + m.dy * e; pit = m.p + m.dp * e; if (m.t >= m.T) move = null; return; }
     if (tour && tour.paused) return;
     if (glide) {
